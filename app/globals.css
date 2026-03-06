@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #fffdf9;
+  --twc-primary-4: 41 31% 93%;
+  --tw-bg-opacity: 1;
+  --panel: hsl(
+    var(--twc-primary-4) / var(--twc-primary-4-opacity, var(--tw-bg-opacity))
+  );
+  --border: #ddd8ce;
+  --ink: #111111;
+  --muted: #6f6a61;
+  --accent: #bd4f2d;
+  --accent-soft: #f8dfd8;
+  --shadow-soft: 0 24px 60px rgba(17, 17, 17, 0.08);
+  --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", Helvetica, Arial,
+    sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% -10%, #fff5ef 0%, #fffdf9 45%),
+    var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: rgba(17, 17, 17, 0.1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.spring-drop-title {
+  font-size: clamp(1.25rem, calc(0.187793vw + 1.20599rem), 1.375rem);
+}
+
+.shop-wordmark {
+  font-size: 1rem;
+}
+
+.product-card-title {
+  font-size: clamp(1rem, calc(0.187793vw + 0.955986rem), 1.125rem);
+  line-height: 1.35;
+}
+
+.product-card-price {
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.product-card-description {
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+
+.page-shell {
+  margin: 0 auto;
+  width: min(100%, 1600px);
+  padding: 1.75rem 1.25rem 4rem;
+}
+
+.pill-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  padding: 0.75rem 1.1rem;
+  color: var(--ink);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.pill-control:hover {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.primary-pill {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.primary-pill:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.add-to-cart-pill:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.meta-kicker {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.meta-kicker.product-feed-kicker {
+  font-size: 0.6875rem;
+}
+
+.surface-panel {
+  border-radius: 2rem;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+@media (min-width: 768px) {
+  .page-shell {
+    padding: 2.25rem 2rem 4.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .page-shell {
+    padding: 2.5rem 4rem 5rem;
+  }
+}

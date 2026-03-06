@@ -1,0 +1,47 @@
+RetailNext Storefront - One-Page App Summary
+============================================
+
+What it is
+----------
+A simple Next.js demo storefront called "RetailNext Shop" for an interview
+exercise. It showcases a frontend e-commerce flow with in-memory product data,
+a client-side cart, and a mock checkout confirmation.
+
+Who it's for
+------------
+Primary persona: a software engineer candidate/interviewer evaluating or building
+an interview starter e-commerce UI (README + app metadata reference interview demo).
+
+What it does
+------------
+- Shows a 9-item product catalog with category filtering via URL query params.
+- Renders product detail pages by slug route (`/products/[slug]`).
+- Lets users add/remove items in a slide-in cart drawer with live subtotal.
+- Persists cart lines in browser `localStorage` across page reloads.
+- Collects shipping fields in checkout and creates a mock order snapshot.
+- Stores last order in `sessionStorage` and renders an order success page.
+- Includes Vitest + Testing Library tests for catalog/cart/checkout behavior.
+
+How it works (architecture)
+---------------------------
+- UI/routing: Next.js App Router pages (`/`, `/products/[slug]`, `/checkout`,
+  `/order/success`) compose React components in `components/`.
+- Data source: `lib/products.ts` exports static product/category data + lookup
+  helpers (`getProductsByCategory`, `getProductBySlug`).
+- State/service: `providers/cart-provider.tsx` uses `useReducer` with `lib/cart.ts`
+  actions (`hydrate`, `open`, `close`, `add`, `remove`, `clear`).
+- Persistence: cart lines read/write `localStorage`; completed mock order read/write
+  `sessionStorage`.
+- Data flow: category query -> product helpers -> catalog grid; add-to-cart -> reducer
+  state -> cart drawer/checkout summary; checkout submit -> `buildOrderSnapshot()` ->
+  success page reads `loadOrderSnapshot()`.
+- Backend API/service layer: Not found in repo.
+- Database: Not found in repo.
+- Real payment processing/authentication: Not found in repo.
+
+How to run (minimal)
+--------------------
+1) Requirements: Node.js 20.9+ and npm 10+.
+2) Install dependencies: `npm install`
+3) Start dev server: `npm run dev`
+4) Open: http://localhost:3000

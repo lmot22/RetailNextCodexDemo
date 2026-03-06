@@ -1,0 +1,41 @@
+RETAILNEXT STOREFRONT - ONE-PAGE APP SUMMARY
+
+WHAT IT IS
+- A Next.js demo storefront that showcases a modern retail browsing flow.
+- It includes a static product catalog, client-side cart, mock checkout,
+  and a mock order confirmation flow.
+
+WHO IT'S FOR
+- Primary user/persona: Not found in repo.
+- Inferred from repo naming/content: an interviewer or reviewer evaluating
+  a frontend candidate via a shopper-style demo experience.
+
+WHAT IT DOES
+- Shows a 9-product catalog with category filtering (all, t-shirt,
+  pants, sweatshirt).
+- Supports product detail pages via dynamic slug routes.
+- Lets users add items to a slide-out cart drawer and remove them.
+- Displays live item count and subtotal in the header/cart drawer.
+- Persists cart lines in browser localStorage.
+- Captures shipping fields on checkout and generates a mock order snapshot.
+- Persists the latest mock order in sessionStorage for the success page.
+
+HOW IT WORKS (ARCHITECTURE)
+- UI/Routes: Next.js App Router pages at /, /products/[slug], /checkout,
+  and /order/success.
+- Components: catalog, toolbar/sidebar, product card/detail, cart drawer,
+  checkout form, and order summary.
+- Data source: lib/products.ts stores the in-repo catalog and category links.
+- State: CartProvider + cartReducer manage cart lines, open/close state,
+  and derived totals.
+- Storage: lib/cart.ts loads/saves cart data to localStorage and stores the
+  last order snapshot in sessionStorage.
+- Data flow: route -> product helpers -> UI render -> cart actions ->
+  checkout submit -> order snapshot build/save -> success page read/render.
+- External backend/API/payment processing: Not found in repo.
+
+HOW TO RUN (MINIMAL)
+1. Install Node.js 20.9+ and npm 10+.
+2. From repo root: npm install
+3. Start dev server: npm run dev
+4. Open: http://localhost:3000
