@@ -17,6 +17,50 @@ export interface Product {
   swatches?: string[];
 }
 
+export type FeedSortDirection = "asc" | "desc";
+export type NewArrivalsSortBy = "dateAdded" | "category";
+
+export interface ProductInventorySnapshot {
+  productId: Product["id"];
+  dateAdded: string;
+  availableUnits: number;
+  intakeSource: "new-intake" | "carryover-stock";
+}
+
+export interface ProductVelocitySnapshot {
+  productId: Product["id"];
+  windowHours: number;
+  viewEvents: number;
+  addToCartEvents: number;
+  sampledAt: string;
+}
+
+export interface NewArrivalsFeedItem {
+  product: Product;
+  inventory: ProductInventorySnapshot;
+}
+
+export interface TrendingNowFeedItem {
+  product: Product;
+  velocity: ProductVelocitySnapshot;
+  rankingScore: number;
+}
+
+export interface NewArrivalsFeedOptions {
+  category?: Category;
+  sortBy?: NewArrivalsSortBy;
+  sortDirection?: FeedSortDirection;
+  limit?: number;
+  now?: Date;
+}
+
+export interface TrendingNowFeedOptions {
+  category?: Category;
+  limit?: number;
+  now?: Date;
+  windowHours?: number;
+}
+
 export interface CartLine {
   lineId: string;
   productId: Product["id"];

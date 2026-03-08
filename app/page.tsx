@@ -1,12 +1,17 @@
 import { HeroBanner } from "@/components/hero-banner";
-import { ProductRail } from "@/components/product-rail";
+import { NewArrivalsTrendingModule } from "@/components/new-arrivals-trending-module";
 import { TrustStrip } from "@/components/trust-strip";
 import {
-  getFilteredProducts,
-  getNewArrivals,
-  getTrendingProducts,
-} from "@/lib/products";
-import type { Category, Product } from "@/lib/types";
+  getNewArrivalsFeed,
+  getTrendingNowFeed,
+} from "@/lib/homepage-feeds";
+import { getFilteredProducts } from "@/lib/products";
+import type {
+  Category,
+  NewArrivalsFeedItem,
+  Product,
+  TrendingNowFeedItem,
+} from "@/lib/types";
 
 type HomePageProps = {
   searchParams?: Promise<{
@@ -59,6 +64,26 @@ function safelySelectProducts(select: () => Product[]): Product[] {
   }
 }
 
+function safelySelectNewArrivals(
+  select: () => NewArrivalsFeedItem[],
+): NewArrivalsFeedItem[] {
+  try {
+    return select();
+  } catch {
+    return [];
+  }
+}
+
+function safelySelectTrendingNow(
+  select: () => TrendingNowFeedItem[],
+): TrendingNowFeedItem[] {
+  try {
+    return select();
+  } catch {
+    return [];
+  }
+}
+
 export default async function Home({ searchParams }: HomePageProps) {
   const params = (await searchParams) ?? {};
   const selectedCategory = parseCategory(params.category);
@@ -70,17 +95,17 @@ export default async function Home({ searchParams }: HomePageProps) {
       query: searchQuery,
     }),
   );
-  const newArrivals = safelySelectProducts(() =>
-    getNewArrivals({
+  const newArrivals = safelySelectNewArrivals(() =>
+    getNewArrivalsFeed({
       category: selectedCategory,
-      query: searchQuery,
       limit: 6,
+      sortBy: "dateAdded",
+      sortDirection: "desc",
     }),
   );
-  const trendingProducts = safelySelectProducts(() =>
-    getTrendingProducts({
+  const trendingNow = safelySelectTrendingNow(() =>
+    getTrendingNowFeed({
       category: selectedCategory,
-      query: searchQuery,
       limit: 6,
     }),
   );
@@ -88,7 +113,6 @@ export default async function Home({ searchParams }: HomePageProps) {
   return (
     <div className="page-shell space-y-8 pt-7 md:space-y-12 md:pt-10">
       <HeroBanner category={selectedCategory} searchQuery={searchQuery} />
-      <TrustStrip />
 
       {filteredProducts.length === 0 ? (
         <section
@@ -100,18 +124,11 @@ export default async function Home({ searchParams }: HomePageProps) {
         </section>
       ) : null}
 
-      <ProductRail
-        description="Latest catalog drops, sorted by product publish freshness."
-        id="new-arrivals"
-        products={newArrivals}
-        title="New Arrivals"
+      <NewArrivalsTrendingModule
+        newArrivalItems={newArrivals}
+        trendingNowItems={trendingNow}
       />
-      <ProductRail
-        description="Deterministic trend score balancing category demand, price tier, and freshness."
-        id="trending"
-        products={trendingProducts}
-        title="Trending"
-      />
+      <TrustStrip />
     </div>
   );
 }

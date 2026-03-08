@@ -48,8 +48,22 @@ npm run start
 
 ## Landing Page Heuristics
 
-- `New Arrivals`: derived from product `createdAt` in `lib/products.ts` (newest publish date first), then capped to 6 items.
-- `Trending`: deterministic local score per product (category demand weight + freshness window + price tier + stable name hash), sorted descending and capped to 6 items.
-- Both rails respect active category and header search query filters.
+- `New Arrivals`: inventory-based feed (`lib/homepage-feeds.ts`) limited to products added in the last 30 days, sortable by `dateAdded` or `category`.
+- `Trending Now`: velocity-based feed (`lib/homepage-feeds.ts`) ranked by a placeholder blend of 72-hour `viewEvents` and `addToCartEvents`.
+- Homepage module shell: `components/new-arrivals-trending-module.tsx` with separate shell components for each feed.
+
+## Homepage Feed APIs
+
+- `GET /api/homepage/new-arrivals`
+- Query params:
+  - `category`: `all | t-shirt | pants | sweatshirt`
+  - `sortBy`: `dateAdded | category`
+  - `sortDirection`: `asc | desc`
+  - `limit`: positive integer
+- `GET /api/homepage/trending-now`
+- Query params:
+  - `category`: `all | t-shirt | pants | sweatshirt`
+  - `windowHours`: positive integer (defaults to `72`)
+  - `limit`: positive integer
 
 # SE-Interview-Starter-App

@@ -32,6 +32,50 @@ export interface CartState {
   lines: CartLine[];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isOrderSnapshot(value: unknown): value is OrderSnapshot {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const { orderId, items, shipping, subtotalCents, createdAt } = value;
+
+  if (
+    typeof orderId !== "string" ||
+    !Array.isArray(items) ||
+    !isRecord(shipping) ||
+    typeof subtotalCents !== "number" ||
+    typeof createdAt !== "string"
+  ) {
+    return false;
+  }
+
+  const hasValidShipping =
+    typeof shipping.fullName === "string" &&
+    typeof shipping.address === "string" &&
+    typeof shipping.city === "string" &&
+    typeof shipping.state === "string" &&
+    typeof shipping.zipCode === "string";
+
+  if (!hasValidShipping) {
+    return false;
+  }
+
+  return items.every(
+    (item) =>
+      isRecord(item) &&
+      typeof item.lineId === "string" &&
+      typeof item.productId === "string" &&
+      typeof item.name === "string" &&
+      typeof item.collectionLabel === "string" &&
+      typeof item.priceCents === "number" &&
+      typeof item.imageSrc === "string",
+  );
+}
+
 export type CartAction =
   | { type: "hydrate"; lines: CartLine[] }
   | { type: "open" }
@@ -181,7 +225,9 @@ export function loadOrderSnapshot(): OrderSnapshot | null {
   }
 
   try {
-    cachedOrderSnapshot = JSON.parse(rawValue) as OrderSnapshot;
+    const parsedValue = JSON.parse(rawValue) as unknown;
+
+    cachedOrderSnapshot = isOrderSnapshot(parsedValue) ? parsedValue : null;
     return cachedOrderSnapshot;
   } catch {
     cachedOrderSnapshot = null;

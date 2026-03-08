@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
-import * as productSelectors from "@/lib/products";
+import * as homepageFeeds from "@/lib/homepage-feeds";
 
 vi.mock("@/providers/cart-provider", () => ({
   useCart: () => ({
@@ -30,15 +30,16 @@ describe("Home page rails", () => {
       "href",
       "#new-arrivals",
     );
-    expect(screen.getByRole("link", { name: "View Trending" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "View Trending Now" })).toHaveAttribute(
       "href",
-      "#trending",
+      "#trending-now",
     );
     expect(screen.getByRole("heading", { name: "New Arrivals" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Trending" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Trending Now" })).toBeInTheDocument();
+    expect(screen.getByText("Free shipping over $75")).toBeInTheDocument();
   });
 
-  it("shows empty states when search filtering removes all products", async () => {
+  it("shows the catalog empty-state banner when search filtering removes all products", async () => {
     const ui = await Home({
       searchParams: Promise.resolve({
         category: "pants",
@@ -53,11 +54,10 @@ describe("Home page rails", () => {
         "No products match your current selection. Try clearing search or choosing another category.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("No products match this selection yet.")).toHaveLength(2);
   });
 
   it("keeps the rest of the page rendering when trending selection fails", async () => {
-    vi.spyOn(productSelectors, "getTrendingProducts").mockImplementation(() => {
+    vi.spyOn(homepageFeeds, "getTrendingNowFeed").mockImplementation(() => {
       throw new Error("trending failed");
     });
 
@@ -68,19 +68,23 @@ describe("Home page rails", () => {
     render(ui);
 
     expect(screen.getByRole("heading", { name: "New Arrivals" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Trending" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Trending Now" })).toBeInTheDocument();
 
-    const trendingSection = screen.getByRole("heading", { name: "Trending" }).closest("section");
+    const trendingSection = screen
+      .getByRole("heading", { name: "Trending Now" })
+      .closest("section");
     expect(trendingSection).not.toBeNull();
-    expect(within(trendingSection as HTMLElement).getByText("No products match this selection yet.")).toBeInTheDocument();
+    expect(
+      within(trendingSection as HTMLElement).getByText(
+        "No products match this selection yet.",
+      ),
+    ).toBeInTheDocument();
   });
 
-  it("deduplicates repeated products in homepage selector results", async () => {
-    vi.spyOn(productSelectors, "getNewArrivals").mockReturnValue([
-      productSelectors.products[0],
-      { ...productSelectors.products[0] },
-      productSelectors.products[1],
-    ]);
+  it("keeps the rest of the page rendering when new-arrivals selection fails", async () => {
+    vi.spyOn(homepageFeeds, "getNewArrivalsFeed").mockImplementation(() => {
+      throw new Error("new arrivals failed");
+    });
 
     const ui = await Home({
       searchParams: Promise.resolve({}),
@@ -88,7 +92,17 @@ describe("Home page rails", () => {
 
     render(ui);
 
-    const newArrivalsList = screen.getByRole("list", { name: "New Arrivals products" });
-    expect(within(newArrivalsList).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: "New Arrivals" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Trending Now" })).toBeInTheDocument();
+
+    const newArrivalsSection = screen
+      .getByRole("heading", { name: "New Arrivals" })
+      .closest("section");
+    expect(newArrivalsSection).not.toBeNull();
+    expect(
+      within(newArrivalsSection as HTMLElement).getByText(
+        "No products match this selection yet.",
+      ),
+    ).toBeInTheDocument();
   });
 });

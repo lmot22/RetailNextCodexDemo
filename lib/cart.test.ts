@@ -79,4 +79,13 @@ describe("buildOrderSnapshot", () => {
 
     expect(firstRead).toBe(secondRead);
   });
+
+  it("returns null when stored order JSON is missing required fields", () => {
+    window.sessionStorage.setItem(
+      LAST_ORDER_STORAGE_KEY,
+      JSON.stringify({ orderId: "RNX-123456" }),
+    );
+
+    expect(loadOrderSnapshot()).toBeNull();
+  });
 });
